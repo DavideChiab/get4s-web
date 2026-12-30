@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src data:; base-uri 'none'; form-action 'none'">
+  <title>GET4S: USB</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main>
+    <header>
+      <h1>GET4S Reader</h1>
+      <p>Firmware da installare: <strong id="version">…</strong></p>
+      <nav aria-label="Collegamento"><a href="./">Wi-Fi</a><a href="usb.html" aria-current="page">USB</a><a href="bluetooth.html">Bluetooth</a></nav>
+    </header>
+    <section>
+      <p class="warn">Prima di collegare l'USB, scollegare l'alimentazione esterna e il servo.</p>
+      <ol>
+        <li>Collegare la XIAO al computer con un cavo USB dati.</li>
+        <li>Premere <b>Collega scheda</b> e scegliere la porta.</li>
+        <li>Premere <b>Installa firmware</b> e attendere il riavvio.</li>
+      </ol>
+      <div class="actions">
+        <button id="connect" disabled>Collega scheda</button>
+        <button id="flash" disabled>Installa firmware</button>
+      </div>
+      <p>Scheda: <span id="board">Non collegata</span></p>
+      <progress id="bar" max="100" value="0" aria-label="Avanzamento">0%</progress>
+      <p id="status" role="status">Caricamento…</p>
+      <p class="note">Wi-Fi, token e calibrazione già salvati sulla scheda restano al loro posto.</p>
+    </section>
+    <section>
+      <div class="actions"><h2>Log</h2><button id="reboot" class="plain" disabled>Riavvia scheda</button><button id="monitor" disabled>Leggi log</button></div>
+      <pre id="log" tabindex="0" aria-label="Log della scheda"></pre>
+      <p class="note">Il log contiene nome della rete e indirizzo della scheda. Il riavvio interrompe un'acquisizione in corso.</p>
+      <details>
+        <summary>La porta non compare</summary>
+        <p>Provare un altro cavo: alcuni portano solo corrente. Poi scollegare la scheda, tenere premuto BOOT, ricollegarla e rilasciare BOOT.</p>
+      </details>
+    </section>
+  </main>
+  <script type="module" src="app.js"></script>
+  <script type="module" src="site.js"></script>
+</body>
+</html>

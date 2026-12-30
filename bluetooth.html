@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src data:; base-uri 'none'; form-action 'none'">
+  <title>GET4S: Bluetooth</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main>
+    <header>
+      <h1>GET4S Reader</h1>
+      <p>Vicino al lettore, anche senza Wi-Fi e senza internet</p>
+      <nav aria-label="Collegamento"><a href="./">Wi-Fi</a><a href="usb.html">USB</a><a href="bluetooth.html" aria-current="page">Bluetooth</a></nav>
+    </header>
+    <section>
+      <form id="access">
+        <label>Password di accesso <input id="code" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false" maxlength="64" required></label>
+        <div class="actions form-actions">
+          <button id="connect" type="submit" disabled>Collega scheda</button>
+          <button id="disconnect" type="button" class="plain" hidden>Scollega</button>
+        </div>
+      </form>
+      <p id="status" role="status"></p>
+      <p class="note">È la stessa password della pagina del lettore. Il browser mostra i lettori GET4S vicini: scegliere quello da collegare.</p>
+    </section>
+    <div id="content" class="stack" hidden>
+      <section>
+        <div class="actions"><h2>Stato</h2><button id="refresh" type="button" class="plain">Aggiorna</button></div>
+        <dl id="facts"></dl>
+        <button id="clock" type="button" class="plain">Imposta l'ora di questo computer</button>
+      </section>
+      <section>
+        <div class="actions"><h2>Cambia Wi-Fi</h2><button id="scan" type="button" class="plain">Cerca reti</button></div>
+        <p>Serve una rete a <b>2,4 GHz</b>: la scheda non vede quelle a 5 GHz.</p>
+        <form id="wifi">
+          <label>Rete <input id="ssid" list="networks" maxlength="32" autocomplete="off" required></label>
+          <datalist id="networks"></datalist>
+          <ul id="found" class="photos"></ul>
+          <label>Password <input id="password" type="password" autocomplete="off" maxlength="63"></label>
+          <label class="check"><input id="reveal" type="checkbox"> Mostra password</label>
+          <div class="actions form-actions"><button id="save" type="submit">Prova e salva</button></div>
+        </form>
+        <p id="wifi-state" role="status"></p>
+        <p class="note">La nuova rete viene salvata solo se la scheda si collega. Altrimenti torna quella precedente.</p>
+      </section>
+      <section>
+        <h2>Aggiorna firmware</h2>
+        <p id="firmware-ready">Lettura del firmware disponibile…</p>
+        <label>Oppure un altro file <code>get4s_reader.bin</code> <input id="firmware" type="file" accept=".bin"></label>
+        <div class="actions form-actions"><button id="install" type="button" disabled>Installa e riavvia</button></div>
+        <progress id="install-bar" max="100" value="0" aria-label="Trasferimento" hidden></progress>
+        <p id="install-state" role="status"></p>
+        <p class="note">Restare vicino al lettore e tenere aperta la pagina fino alla conferma. Se il collegamento cade, il trasferimento riprende. Senza conferma entro 10 minuti la scheda riprende la versione precedente. Configurazione e foto restano.</p>
+      </section>
+    </div>
+  </main>
+  <script type="module" src="bluetooth.js"></script>
+  <script type="module" src="site.js"></script>
+</body>
+</html>

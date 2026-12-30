@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src data:; connect-src 'self' https://*.local; base-uri 'none'; form-action 'none'">
+  <title>GET4S: lettori</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main>
+    <header>
+      <h1>GET4S Reader</h1>
+      <p>Ultimo firmware: <strong id="version">…</strong></p>
+      <nav aria-label="Collegamento"><a href="./" aria-current="page">Wi-Fi</a><a href="usb.html">USB</a><a href="bluetooth.html">Bluetooth</a></nav>
+    </header>
+    <section>
+      <div class="actions"><h2>Lettori in rete</h2><button id="search" type="button">Cerca lettori</button></div>
+      <ul id="readers" class="photos"></ul>
+      <p id="search-state" role="status"></p>
+      <p class="note">Apri un lettore per foto, configurazione e aggiornamento. Alla prima ricerca il browser chiede il permesso di vedere la rete locale. La pagina legge solo nome e versione: i comandi restano nella pagina del lettore, protetta dalla sua password.</p>
+      <details>
+        <summary>Un lettore non risponde</summary>
+        <ul>
+          <li>Computer e lettore devono essere sulla stessa rete.</li>
+          <li>La prima volta premere <b>Apri</b> e accettare il certificato del lettore, poi ripetere la ricerca.</li>
+          <li>Prima della versione 0.3.2 il lettore non risponde alla ricerca, ma si può aprire.</li>
+          <li>Senza Wi-Fi usare <a href="bluetooth.html">Bluetooth</a>, stando vicino al lettore.</li>
+        </ul>
+      </details>
+      <details>
+        <summary>Cambia l'elenco</summary>
+        <form id="names-form"><label>Nomi separati da virgola <input id="names" spellcheck="false" autocapitalize="none" maxlength="300" required></label>
+        <div class="actions form-actions"><button type="submit" class="plain">Salva elenco</button></div></form>
+      </details>
+    </section>
+    <p id="offline" class="note" role="status"></p>
+  </main>
+  <script type="module" src="readers.js"></script>
+  <script type="module" src="site.js"></script>
+</body>
+</html>
