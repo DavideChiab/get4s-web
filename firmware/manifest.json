@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "name": "GET4S Reader",
-  "version": "0.3.9-dev.5.1",
+  "version": "0.3.10-dev.6.1",
   "chip": "ESP32-S3",
   "flash_size": "8MB",
   "protected": {
@@ -13,8 +13,8 @@
       "file": "bootloader.bin",
       "offset": 0,
       "size": 20992,
-      "sha256": "0b4c5c96728d99f122d7d6ab055f4ec3ea6c0c67a7bf555465e1a6ae67c8fef0",
-      "md5": "68b945cfbdde35185a9d4aefa6e20b3f"
+      "sha256": "9601e4524f7307e906e37f59193e6ae3cfb420a0eb282a5671dec1040cd75b30",
+      "md5": "f20b2beeadd2014acf6286bb796279e6"
     },
     {
       "file": "partition-table.bin",
@@ -33,9 +33,9 @@
     {
       "file": "get4s_reader.bin",
       "offset": 131072,
-      "size": 1678272,
-      "sha256": "28e5ec3a9d67e5939e6261865779f0c9358f2c7a3ba7c107ec63e5be47198bed",
-      "md5": "c905e8fb031a8b3d3c7269eb082d9614"
+      "size": 1678560,
+      "sha256": "ef9e3793a1bca8f3dc290969fcfd994b0214ca29ed47b26c53bad312391d952c",
+      "md5": "23acfbd3f9e68d680070c55e8c04de00"
     }
   ]
 }
