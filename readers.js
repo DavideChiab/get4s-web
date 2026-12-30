@@ -11,11 +11,15 @@ try {
 // Il browser non può elencare i dispositivi della rete: si provano i nomi noti.
 const host = (name) => name.toLowerCase().replaceAll('_', '-') + '.local';
 async function ask(name) {
-  const r = await fetch(`https://${host(name)}/api/v1/session`, {
-    cache: 'no-store', credentials: 'omit', targetAddressSpace: 'local', signal: AbortSignal.timeout(8000),
+  const get = (mode) => fetch(`https://${host(name)}/api/v1/session`, {
+    mode, cache: 'no-store', credentials: 'omit', targetAddressSpace: 'local', signal: AbortSignal.timeout(8000),
   });
-  if (!r.ok) throw new Error();
-  return r.json();
+  try {
+    const r = await get('cors');
+    if (r.ok) return await r.json();
+  } catch { /* può essere assente, oppure avere un firmware che non si fa leggere dal sito */ }
+  await get('no-cors'); // riesce se il lettore c'è, anche senza poterne leggere la risposta
+  return {};
 }
 function rows() {
   $('names').value = names.join(', ');
@@ -40,13 +44,20 @@ async function search() {
     text.textContent = `${name}: ricerca…`;
     try {
       const s = await ask(name);
-      const update = latest && newer(latest, s.firmware);
       found++;
+      if (!s.firmware) {
+        old++;
+        text.textContent = `${name}: in rete, firmware precedente alla 0.3.2, da aggiornare`;
+        open.textContent = 'Apri e aggiorna';
+        return;
+      }
+      const update = latest && newer(latest, s.firmware);
       if (update) old++;
       text.textContent = `${name}: versione ${s.firmware}${update ? `, da aggiornare alla ${latest}` : latest ? ', aggiornato' : ''}${s.password_set ? '' : ', password da scegliere'}`;
       open.textContent = update ? 'Apri e aggiorna' : 'Apri';
-    } catch { text.textContent = `${name}: non risponde`; }
+    } catch { text.textContent = `${name}: non raggiungibile da questa pagina`; }
   }));
+  if (found < names.length) $('help').open = true;
   $('search-state').textContent = `Trovati ${found} lettori su ${names.length}${old ? `, ${old} da aggiornare` : ''}.`;
   $('search').disabled = false;
 }

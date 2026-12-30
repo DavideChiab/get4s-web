@@ -1,3 +1,4 @@
+import { remember } from './camera.js';
 import { loadFirmware } from './flasher.js';
 import { Board, choose, normalizePassword } from './ble.js';
 
@@ -16,7 +17,8 @@ function explain(e) {
 function connected(yes) {
   $('content').hidden = $('disconnect').hidden = !yes;
   $('connect').hidden = yes;
-  $('code').disabled = yes;
+  $('code').disabled = $('reader').disabled = yes;
+  $('saved').hidden = yes || !('PasswordCredential' in window);
 }
 function facts(s) {
   const kb = (n) => Math.round(n / 1024);
@@ -49,18 +51,29 @@ $('access').addEventListener('submit', (event) => {
     const password = $('code').value;
     normalizePassword(password);
     const device = await choose();
+    const name = (device.name || '').replace(/^GET4S-/, ''), wanted = $('reader').value.trim();
+    // Con la password di un altro lettore si sprecherebbe uno dei cinque tentativi.
+    if (wanted && name && wanted.toLowerCase() !== name.toLowerCase())
+      throw new Error(`È stato scelto ${name}, ma la password è di ${wanted}. Riprovare.`);
     say('status', 'Collegamento…');
     board = new Board(device, () => {
       connected(false);
       if ($('status').className !== 'error') say('status', 'Scheda scollegata.');
     });
     const s = await board.connect(password);
+    $('reader').value = s.device_id || name;
+    remember($('reader').value, password);
     facts(s);
     if (!$('ssid').value) $('ssid').value = s.wifi_ssid;
     connected(true);
     say('status', `Collegata a ${board.name}.`, 'ok');
   });
 });
+$('saved').addEventListener('click', () => during($('saved'), 'status', 'Scegliere il lettore…', async () => {
+  const saved = await navigator.credentials.get({ password: true, mediation: 'required' });
+  if (saved) { $('reader').value = saved.id; $('code').value = saved.password; }
+  say('status', saved ? `Password di ${saved.id} pronta: premere Collega scheda.` : 'Nessuna password salvata per questa pagina.');
+}));
 $('disconnect').addEventListener('click', () => board?.close());
 $('refresh').addEventListener('click', () => during($('refresh'), 'status', 'Lettura…', async () => {
   facts(await board.command('status'));
@@ -129,5 +142,6 @@ try {
   $('firmware-ready').textContent = `Versione disponibile: ${manifest.version}.`;
   $('install').disabled = !ready;
 } catch (e) { $('firmware-ready').textContent = 'Nessun firmware pronto: scegliere un file.'; }
+$('saved').hidden = !('PasswordCredential' in window);
 if (window.isSecureContext && 'bluetooth' in navigator) $('connect').disabled = false;
 else say('status', 'Questo browser non può usare il Bluetooth. Aprire la pagina con Chrome o Edge.', 'error');

@@ -17,14 +17,17 @@
     </header>
     <section>
       <form id="access">
-        <label>Password di accesso <input id="code" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false" maxlength="64" required></label>
+        <label>Lettore <input id="reader" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" list="known" maxlength="32" placeholder="contatore01"></label>
+        <datalist id="known"><option value="contatore01"><option value="contatore02"><option value="contatore03"><option value="contatore04"></datalist>
+        <label>Password di accesso <input id="code" name="password" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false" maxlength="64" required></label>
         <div class="actions form-actions">
           <button id="connect" type="submit" disabled>Collega scheda</button>
+          <button id="saved" type="button" class="plain" hidden>Usa una password salvata</button>
           <button id="disconnect" type="button" class="plain" hidden>Scollega</button>
         </div>
       </form>
       <p id="status" role="status"></p>
-      <p class="note">È la stessa password della pagina del lettore. Il browser mostra i lettori GET4S vicini: scegliere quello da collegare.</p>
+      <p class="note">È la stessa password della pagina del lettore. Dopo il primo collegamento il browser propone di salvarla: la volta dopo basta scegliere il lettore dal suggerimento. Il browser mostra i lettori GET4S vicini: scegliere quello da collegare.</p>
     </section>
     <div id="content" class="stack" hidden>
       <section>

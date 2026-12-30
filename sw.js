@@ -1,4 +1,5 @@
 // Copia locale della pagina. Prima la rete, poi la copia: in linea si usa sempre l'ultima versione.
+// 'no-cache' chiede conferma al sito: GitHub Pages lascerebbe usare file vecchi per 10 minuti.
 const CACHE = 'get4s-1';
 const PAGES = ['./', 'usb.html', 'bluetooth.html', 'styles.css', 'site.js', 'readers.js', 'camera.js', 'app.js',
   'flasher.js', 'ble.js', 'bluetooth.js', 'vendor/esptool-js/bundle.js', 'firmware/manifest.json'];
@@ -28,7 +29,7 @@ self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
   e.respondWith((async () => {
     try {
-      const r = await fetch(e.request, { signal: AbortSignal.timeout(15000) });
+      const r = await fetch(e.request, { cache: 'no-cache', signal: AbortSignal.timeout(15000) });
       if (r.ok) return r;
       throw new Error();
     } catch {

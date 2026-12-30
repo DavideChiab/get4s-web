@@ -20,12 +20,13 @@
       <ul id="readers" class="photos"></ul>
       <p id="search-state" role="status"></p>
       <p class="note">Apri un lettore per foto, configurazione e aggiornamento. Alla prima ricerca il browser chiede il permesso di vedere la rete locale. La pagina legge solo nome e versione: i comandi restano nella pagina del lettore, protetta dalla sua password.</p>
-      <details>
+      <details id="help">
         <summary>Un lettore non risponde</summary>
         <ul>
           <li>Computer e lettore devono essere sulla stessa rete.</li>
-          <li>La prima volta premere <b>Apri</b> e accettare il certificato del lettore, poi ripetere la ricerca.</li>
-          <li>Prima della versione 0.3.2 il lettore non risponde alla ricerca, ma si può aprire.</li>
+          <li>Premere <b>Apri</b>. Se il lettore si apre, manca il permesso o il certificato: i due punti seguenti.</li>
+          <li><b>Permesso:</b> a sinistra dell'indirizzo di questa pagina aprire le impostazioni del sito e consentire l'accesso alla rete locale.</li>
+          <li><b>Certificato:</b> sul Mac eseguire <code>./scripts/trust.sh contatore01.local</code>, riavviare il browser e ripetere la ricerca. Serve anche perché il browser salvi la password.</li>
           <li>Senza Wi-Fi usare <a href="bluetooth.html">Bluetooth</a>, stando vicino al lettore.</li>
         </ul>
       </details>

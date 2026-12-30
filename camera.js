@@ -107,11 +107,20 @@ export function lightAdvice(mean) {
   return '';
 }
 
-// Vero se a è più recente di b. Conta solo x.y.z: "-dev.N" distingue compilazioni della stessa versione.
+// Vero se a è più recente di b. GitHub aggiunge "-dev.N.M" a ogni compilazione: a parità di x.y.z
+// vince il numero più alto, così ogni commit compilato con successo viene segnalato.
 export function newer(a, b) {
-  const parts = (v) => /^(\d+)\.(\d+)\.(\d+)/.exec(v || '')?.slice(1).map(Number);
+  const parts = (v) => /^(\d+)\.(\d+)\.(\d+)(?:-dev\.(\d+)\.(\d+))?$/.exec(v || '')?.slice(1).map((n) => Number(n || 0));
   const x = parts(a), y = parts(b);
   if (!x || !y) return false;
   const i = x.findIndex((n, k) => n !== y[k]);
   return i >= 0 && x[i] > y[i];
+}
+
+// Propone di salvare la password nel gestore del browser, una per lettore. Mai in localStorage:
+// lì sarebbe in chiaro e leggibile da ogni altra pagina dello stesso sito. Esiste in Chrome ed Edge.
+export async function remember(id, password) {
+  if (!('PasswordCredential' in window)) return;
+  try { await navigator.credentials.store(new PasswordCredential({ id, name: id, password })); }
+  catch { /* salvataggio non disponibile: l'accesso è comunque riuscito */ }
 }
