@@ -33,8 +33,9 @@ export const SETTINGS = [
   ['sharpness', 'Nitidezza elettronica', -3, 3, 0],
   ['denoise', 'Riduzione rumore', 0, 8, 0],
   ['white_balance', 'Bilanciamento del bianco', [['0', 'Automatico'], ['1', 'Sole'], ['2', 'Nuvoloso'], ['3', 'Ufficio'], ['4', 'Casa']], '0'],
-  ['mirror', 'Specchia in orizzontale', false],
-  ['flip', 'Capovolgi in verticale', false],
+  ['rotate', 'Ruota', [['0', 'No'], ['90', '90° a destra'], ['180', '180°'], ['270', '90° a sinistra']], '0'],
+  ['mirror', 'Specchia', false],
+  ['flip', 'Capovolgi', false],
 ];
 export const initial = (row) => row[row.length - 1];
 export const isFlag = (row) => typeof row[2] === 'boolean';
