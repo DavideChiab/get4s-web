@@ -50,6 +50,12 @@
         <p class="note">La nuova rete viene salvata solo se la scheda si collega. Altrimenti torna quella precedente.</p>
       </section>
       <section>
+        <div class="actions"><h2>Log di sistema</h2><button id="syslog-read" type="button" class="plain">Leggi log</button></div>
+        <pre id="syslog" tabindex="0" aria-label="Log di sistema"></pre>
+        <p id="syslog-state" role="status"></p>
+        <p class="note">Serve quando il lettore è acceso ma non in rete. Contiene anche le righe precedenti a un riavvio, senza il nome della rete.</p>
+      </section>
+      <section>
         <h2>Aggiorna firmware</h2>
         <p id="firmware-ready">Lettura del firmware disponibile…</p>
         <label>Oppure un altro file <code>get4s_reader.bin</code> <input id="firmware" type="file" accept=".bin"></label>

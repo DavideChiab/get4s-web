@@ -56,6 +56,8 @@ $('access').addEventListener('submit', (event) => {
     if (wanted && name && wanted.toLowerCase() !== name.toLowerCase())
       throw new Error(`È stato scelto ${name}, ma la password è di ${wanted}. Riprovare.`);
     say('status', 'Collegamento…');
+    logAt = 0;
+    $('syslog').textContent = '';
     board = new Board(device, () => {
       connected(false);
       if ($('status').className !== 'error') say('status', 'Scheda scollegata.');
@@ -110,6 +112,19 @@ $('wifi').addEventListener('submit', (event) => {
     facts(await board.command('status'));
   });
 });
+let logAt = 0;
+$('syslog-read').addEventListener('click', () => during($('syslog-read'), 'syslog-state', 'Lettura del log…', async () => {
+  for (;;) {
+    const part = await board.command('log', { from: logAt });
+    if (part.next < logAt) $('syslog').textContent += '\n[la scheda ha perso corrente: log ripartito]\n';
+    $('syslog').textContent += part.text;
+    logAt = part.next;
+    if (!part.more) break;
+    say('syslog-state', `Lettura del log: ${Math.ceil($('syslog').textContent.length / 1024)} KB…`);
+  }
+  $('syslog').scrollTop = $('syslog').scrollHeight;
+  say('syslog-state', 'Log aggiornato.', 'ok');
+}));
 $('firmware').addEventListener('change', () => { $('install').disabled = !ready && !$('firmware').files.length; });
 $('install').addEventListener('click', () => during($('install'), 'install-state', 'Preparazione…', async () => {
   const file = $('firmware').files[0];

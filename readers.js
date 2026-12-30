@@ -72,3 +72,5 @@ $('names-form').addEventListener('submit', (event) => {
 rows();
 try { latest = (await (await fetch('firmware/manifest.json', { cache: 'no-store' })).json()).version; } catch { /* senza firmware */ }
 $('version').textContent = latest || 'non disponibile';
+if (latest) $('download').download = `get4s_reader-${latest}.bin`;
+else $('download').closest('section').hidden = true;

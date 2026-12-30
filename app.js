@@ -1,10 +1,10 @@
 import { ESPLoader, Transport } from './vendor/esptool-js/bundle.js';
-import { ESPRESSIF_USB, findPort, identify, install, loadFirmware } from './flasher.js';
+import { ESPRESSIF_USB, findPort, identify, install, loadFirmware, withImage } from './flasher.js';
 
 const $ = (id) => document.getElementById(id);
 const ui = { connect: $('connect'), flash: $('flash'), monitor: $('monitor'), reboot: $('reboot'), status: $('status'),
-  bar: $('bar'), board: $('board'), version: $('version'), log: $('log') };
-let firmware, port, transport, loader, reader;
+  bar: $('bar'), board: $('board'), version: $('version'), file: $('firmware'), fileState: $('file-state'), log: $('log') };
+let bundled, firmware, port, transport, loader, reader;
 let monitoring = false, finished = Promise.resolve();
 
 function say(text, kind = '') {
@@ -34,6 +34,28 @@ function buttons({ connect = false, flash = false, monitor = false }) {
   ui.monitor.disabled = !monitor;
 }
 
+async function chooseFile() {
+  const file = ui.file.files[0];
+  const ready = !ui.flash.disabled;
+  ui.flash.disabled = true;
+  firmware = bundled;
+  ui.fileState.className = '';
+  ui.fileState.textContent = '';
+  try {
+    if (file) {
+      firmware = await withImage(bundled, new Uint8Array(await file.arrayBuffer()));
+      ui.fileState.textContent = `${file.name}: versione ${firmware.manifest.version}, file integro.`;
+      ui.fileState.className = 'ok';
+    }
+  } catch (e) {
+    ui.file.value = '';
+    ui.fileState.textContent = `${explain(e)} Resta pronta la versione ${bundled.manifest.version}.`;
+    ui.fileState.className = 'error';
+  }
+  ui.version.textContent = firmware.manifest.version;
+  ui.flash.disabled = !ready;
+}
+
 async function connect() {
   buttons({});
   try {
@@ -60,6 +82,7 @@ async function connect() {
 
 async function flash() {
   buttons({});
+  ui.file.disabled = true;
   say('Installazione in corso. Non scollegare il cavo.');
   try {
     await install(loader, firmware, (p) => {
@@ -73,6 +96,7 @@ async function flash() {
     buttons({ connect: true, monitor: true });
     return;
   } finally {
+    ui.file.disabled = false;
     await release();
   }
   startMonitor();
@@ -152,6 +176,7 @@ async function reboot() {
   } catch { /* la porta può sparire durante il riavvio: il log si riapre da solo */ }
 }
 
+ui.file.addEventListener('change', chooseFile);
 ui.connect.addEventListener('click', connect);
 ui.flash.addEventListener('click', flash);
 ui.monitor.addEventListener('click', toggleMonitor);
@@ -159,7 +184,8 @@ ui.reboot.addEventListener('click', reboot);
 
 const supported = window.isSecureContext && 'serial' in navigator;
 try {
-  firmware = await loadFirmware('firmware/');
+  firmware = bundled = await loadFirmware('firmware/');
+  ui.file.disabled = false;
   ui.version.textContent = firmware.manifest.version;
 } catch (e) {
   ui.version.textContent = 'non disponibile';

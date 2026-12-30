@@ -3,6 +3,8 @@ export const CHIP = 'ESP32-S3';
 export const ESPRESSIF_USB = 0x303a;
 const SECTOR = 0x1000;
 const FLASH_BYTES = 8 * 1024 * 1024;
+const APP = 0x20000;
+const APP_BYTES = 3 * 1024 * 1024;
 
 const isInt = (v) => Number.isInteger(v) && v >= 0;
 const hex = (buffer) =>
@@ -46,6 +48,56 @@ export async function loadFirmware(base, fetcher = fetch) {
     files.push({ address: part.offset, data });
   }
   return { manifest, files };
+}
+
+// La scheda calcola l'MD5 della flash, il browser offre solo SHA: serve per i file scelti a mano.
+export function md5(data) {
+  const shifts = [[7, 12, 17, 22], [5, 9, 14, 20], [4, 11, 16, 23], [6, 10, 15, 21]];
+  const k = Array.from({ length: 64 }, (_, i) => Math.floor(Math.abs(Math.sin(i + 1)) * 2 ** 32) | 0);
+  const padded = new Uint8Array(((data.length + 8 >> 6) + 1) * 64);
+  padded.set(data);
+  padded[data.length] = 0x80;
+  const view = new DataView(padded.buffer);
+  view.setBigUint64(padded.length - 8, BigInt(data.length) * 8n, true);
+  const state = [0x67452301, 0xefcdab89 | 0, 0x98badcfe | 0, 0x10325476];
+  for (let at = 0; at < padded.length; at += 64) {
+    let [a, b, c, d] = state;
+    for (let i = 0; i < 64; i++) {
+      const round = i >> 4;
+      const f = [(b & c) | (~b & d), (d & b) | (~d & c), b ^ c ^ d, c ^ (b | ~d)][round];
+      const word = [i, 5 * i + 1, 3 * i + 5, 7 * i][round] % 16;
+      const sum = (a + f + k[i] + view.getInt32(at + word * 4, true)) | 0;
+      const s = shifts[round][i % 4];
+      [a, d, c, b] = [d, c, b, (b + ((sum << s) | (sum >>> (32 - s)))) | 0];
+    }
+    [a, b, c, d].forEach((v, i) => { state[i] = (state[i] + v) | 0; });
+  }
+  const out = new DataView(new ArrayBuffer(16));
+  state.forEach((v, i) => out.setInt32(i * 4, v, true));
+  return hex(out.buffer);
+}
+
+// Stessi controlli del lettore (main/update.cpp), più l'impronta che chiude l'immagine: scopre i file incompleti.
+export async function readImage(data) {
+  const view = new DataView(data.buffer, data.byteOffset, data.length);
+  const text = (at) => new TextDecoder().decode(data.subarray(at, at + 32)).split('\0')[0];
+  if (data.length < 320 || data[0] !== 0xe9 || view.getUint16(12, true) !== 9 ||
+      view.getUint32(32, true) !== 0xabcd5432 || text(80) !== 'get4s_reader')
+    throw new Error('Il file non è un firmware GET4S per ESP32-S3: usare get4s_reader.bin.');
+  if (data.length > APP_BYTES) throw new Error('Il file supera lo spazio per il firmware.');
+  if (data[23] !== 1 || hex(await crypto.subtle.digest('SHA-256', data.subarray(0, -32))) !== hex(data.subarray(-32)))
+    throw new Error('Il file è incompleto o alterato: copiarlo di nuovo.');
+  return text(48);
+}
+
+// Il file sostituisce solo l'applicazione. Avvio, partizioni e scelta dello slot restano quelli della pagina.
+export async function withImage(firmware, data) {
+  const version = await readImage(data);
+  const sha256 = hex(await crypto.subtle.digest('SHA-256', data));
+  const parts = firmware.manifest.parts.map((p) =>
+    p.offset === APP ? { ...p, size: data.length, sha256, md5: md5(data) } : p);
+  return { manifest: validateManifest({ ...firmware.manifest, version, parts }),
+    files: firmware.files.map((f) => f.address === APP ? { address: APP, data } : f) };
 }
 
 // Dopo un riavvio la USB nativa si ricollega, a volte come porta nuova. Con più schede autorizzate

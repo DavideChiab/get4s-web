@@ -1,9 +1,3 @@
-// Meccanica v16.5, valori nominali: 2000 µs per 180 gradi, 289 µs per 5 mm di cremagliera.
-export function travelText(rest, press) {
-  if (!rest || !press) return 'Impostare riposo e pressione per vedere la corsa del click.';
-  const us = Math.abs(press - rest), it = (n) => n.toFixed(1).replace('.', ',');
-  return `Corsa del click: ${us} µs, circa ${it(us * 0.09)}° e ${it(us * 5 / 289)} mm nominali. Lo spostamento reale va misurato sul servo.`;
-}
 // Sei foto: A1, A2 e A3 di prelievo a un tocco l'una dall'altra, poi le tre di immissione.
 export function sixReadings(x, y) {
   if (!Number.isInteger(x) || !Number.isInteger(y) || x < 0 || y < 1 || x + y + 4 > 100)
